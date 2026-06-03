@@ -1,0 +1,50 @@
+<main class="interface-shell">
+  <section class="building-overview" aria-labelledby="building-title">
+    <div class="building-copy">
+      <p class="eyebrow">Building Management System</p>
+      <h1 id="building-title">{{ building().name }}</h1>
+      <address>{{ building().address }}</address>
+      <p class="description">{{ building().description }}</p>
+    </div>
+
+    <dl class="building-meta">
+      <div>
+        <dt>Current nicknames</dt>
+        <dd>{{ currentNicknameCount() }}</dd>
+      </div>
+      <div>
+        <dt>Validation</dt>
+        <dd>Async backend</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="editor-workspace" aria-labelledby="nickname-title">
+    <div class="editor-heading">
+      <div>
+        <p class="eyebrow">Nickname Editor</p>
+        <h2 id="nickname-title">Nicknames</h2>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <app-nickname-editor
+      [values]="building().nicknames"
+      (stateChange)="onNicknameStateChange($event)"
+    ></app-nickname-editor>
+
+    <div class="editor-actions">
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        class="save-button"
+        [disabled]="!nicknameEditorState().canSave"
+        (click)="saveNicknames()"
+      >
+        Save
+      </button>
+    </div>
+  </section>
+</main>

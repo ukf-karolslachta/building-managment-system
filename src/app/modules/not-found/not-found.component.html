@@ -1,0 +1,12 @@
+<main class="not-found-shell">
+  <section class="not-found-panel" aria-labelledby="not-found-title">
+    <p class="eyebrow">Wrong URL</p>
+    <h1 id="not-found-title">Zadal si nespravnu URL.</h1>
+
+    @if (attemptedUrl) {
+      <p class="attempted-url">Adresa {{ attemptedUrl }} v aplikacii neexistuje.</p>
+    }
+
+    <a mat-flat-button color="primary" routerLink="/interface">Prejst na interface</a>
+  </section>
+</main>

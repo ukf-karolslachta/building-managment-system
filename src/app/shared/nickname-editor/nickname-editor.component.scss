@@ -1,0 +1,89 @@
+.nickname-editor {
+  display: grid;
+  gap: 16px;
+}
+
+.add-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 320px) minmax(240px, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.add-field,
+.info-field {
+  width: 100%;
+}
+
+.add-button {
+  min-width: 112px;
+  min-height: 56px;
+}
+
+.nickname-table {
+  width: 100%;
+  min-height: 170px;
+  border: 1px solid #d8e4dd;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.name-cell {
+  font-weight: 700;
+}
+
+.table-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.delete-action {
+  color: #8a1f1f;
+}
+
+:host ::ng-deep .ngx-datatable.material {
+  background: #ffffff;
+}
+
+:host ::ng-deep .ngx-datatable.material .datatable-header {
+  background: #f3f7f5;
+  border-bottom: 1px solid #d8e4dd;
+}
+
+:host ::ng-deep .ngx-datatable.material .datatable-header-cell {
+  color: #52645b;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:host ::ng-deep .ngx-datatable.material .datatable-body-row {
+  border-bottom: 1px solid #edf2ef;
+}
+
+:host ::ng-deep .ngx-datatable.material .datatable-body-cell {
+  display: flex;
+  align-items: center;
+  color: #17211d;
+}
+
+@media (max-width: 720px) {
+  .add-row {
+    grid-template-columns: 1fr;
+  }
+
+  .add-button {
+    width: 100%;
+  }
+
+  .nickname-table {
+    min-width: 760px;
+  }
+
+  .nickname-editor {
+    overflow-x: auto;
+  }
+}

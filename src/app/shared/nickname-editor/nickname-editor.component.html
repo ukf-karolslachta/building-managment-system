@@ -1,0 +1,83 @@
+<section class="nickname-editor">
+  <form class="add-row" [formGroup]="addForm" (ngSubmit)="addNickname()">
+    <mat-form-field appearance="outline" class="add-field">
+      <mat-label>Nazov</mat-label>
+      <input matInput formControlName="name" autocomplete="off" />
+
+      @if (addForm.controls.name.pending) {
+        <mat-spinner matSuffix diameter="20"></mat-spinner>
+      }
+
+      @if (addForm.controls.name.hasError('invalidNickname')) {
+        <mat-error>Nazov musi prejst validaciou.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="info-field">
+      <mat-label>Info</mat-label>
+      <textarea matInput formControlName="info" rows="1"></textarea>
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" type="submit" class="add-button" [disabled]="!canAdd">
+      Pridat
+    </button>
+  </form>
+
+  <ngx-datatable
+    class="material nickname-table"
+    [rows]="rows"
+    [columnMode]="ColumnMode.force"
+    [headerHeight]="52"
+    [footerHeight]="0"
+    [rowHeight]="'auto'"
+    [limit]="8"
+    [messages]="tableMessages"
+  >
+    <ngx-datatable-column name="Nazov" prop="name" [minWidth]="170">
+      <ng-template ngx-datatable-cell-template let-row="row" let-value="value">
+        <span class="name-cell">{{ value }}</span>
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column name="Info" prop="info" [minWidth]="220"></ngx-datatable-column>
+
+    <ngx-datatable-column name="Vytvorena" prop="createdAt" [minWidth]="150">
+      <ng-template ngx-datatable-cell-template let-value="value">
+        {{ value | date: 'dd.MM.yyyy HH:mm' }}
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column name="Upravena" prop="updatedAt" [minWidth]="150">
+      <ng-template ngx-datatable-cell-template let-value="value">
+        {{ value | date: 'dd.MM.yyyy HH:mm' }}
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column name="" [sortable]="false" [canAutoResize]="false" [width]="112">
+      <ng-template ngx-datatable-cell-template let-row="row">
+        <div class="table-actions">
+          <button
+            mat-icon-button
+            type="button"
+            matTooltip="Edit"
+            [attr.aria-label]="'Edit ' + row.name"
+            (click)="editNickname(row)"
+          >
+            <mat-icon aria-hidden="true">edit</mat-icon>
+          </button>
+
+          <button
+            mat-icon-button
+            type="button"
+            class="delete-action"
+            matTooltip="Delete"
+            [attr.aria-label]="'Delete ' + row.name"
+            (click)="deleteNickname(row)"
+          >
+            <mat-icon aria-hidden="true">delete</mat-icon>
+          </button>
+        </div>
+      </ng-template>
+    </ngx-datatable-column>
+  </ngx-datatable>
+</section>
