@@ -10,11 +10,12 @@
     <dl class="building-meta">
       <div>
         <dt>Current nicknames</dt>
-        <dd>{{ currentNicknameCount() }}</dd>
+        <dd class="current-nickname-count">{{ currentNicknameCount() }}</dd>
       </div>
+
       <div>
-        <dt>Validation</dt>
-        <dd>Async backend</dd>
+        <dt>Current buildings</dt>
+        <dd class="current-building-count">{{ currentBuildingCount() }}</dd>
       </div>
     </dl>
   </section>
@@ -25,12 +26,24 @@
         <p class="eyebrow">Nickname Editor</p>
         <h2 id="nickname-title">Nicknames</h2>
       </div>
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        class="add-button"
+        (click)="nicknameEditor.openCreateNicknameDialog()"
+      >
+        Pridat
+      </button>
     </div>
 
     <mat-divider></mat-divider>
 
     <app-nickname-editor
-      [values]="building().nicknames"
+      #nicknameEditor
+      [values]="nicknames()"
+      (createNickname)="createNickname($event)"
       (stateChange)="onNicknameStateChange($event)"
     ></app-nickname-editor>
 

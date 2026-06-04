@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>Pridat nickname</h2>
+
+<mat-dialog-content>
+  <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()">
+    <mat-form-field appearance="outline">
+      <mat-label>Nazov budovy</mat-label>
+      <input
+        matInput
+        formControlName="buildingName"
+        autocomplete="off"
+        [matAutocomplete]="buildingNameAutocomplete"
+      />
+      <mat-autocomplete #buildingNameAutocomplete="matAutocomplete">
+        @for (buildingName of filteredBuildingNames(); track buildingName) {
+          <mat-option [value]="buildingName">{{ buildingName }}</mat-option>
+        }
+      </mat-autocomplete>
+      <mat-error>Nazov budovy je povinny.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nickname</mat-label>
+      <input matInput formControlName="name" autocomplete="off" />
+
+      @if (form.controls.name.pending) {
+        <mat-spinner matSuffix diameter="20"></mat-spinner>
+      }
+
+      @if (form.controls.name.hasError('invalidNickname')) {
+        <mat-error>Nickname musi prejst validaciou.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Info</mat-label>
+      <textarea matInput formControlName="info" rows="4"></textarea>
+      <mat-error>Info je povinne.</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    [disabled]="form.invalid || form.pending"
+    (click)="save()"
+  >
+    Save
+  </button>
+</mat-dialog-actions>

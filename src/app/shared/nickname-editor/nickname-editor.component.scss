@@ -3,23 +3,6 @@
   gap: 16px;
 }
 
-.add-row {
-  display: grid;
-  grid-template-columns: minmax(180px, 320px) minmax(240px, 1fr) auto;
-  align-items: start;
-  gap: 12px;
-}
-
-.add-field,
-.info-field {
-  width: 100%;
-}
-
-.add-button {
-  min-width: 112px;
-  min-height: 56px;
-}
-
 .nickname-table {
   width: 100%;
   min-height: 170px;
@@ -33,9 +16,18 @@
   font-weight: 700;
 }
 
+.id-cell,
+.info-cell {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .table-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 4px;
 }
 
@@ -53,11 +45,24 @@
 }
 
 :host ::ng-deep .ngx-datatable.material .datatable-header-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #52645b;
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.06em;
+  text-align: center;
   text-transform: uppercase;
+}
+
+:host ::ng-deep .ngx-datatable.material .datatable-header-cell-template-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100%;
+  text-align: center;
 }
 
 :host ::ng-deep .ngx-datatable.material .datatable-body-row {
@@ -67,18 +72,17 @@
 :host ::ng-deep .ngx-datatable.material .datatable-body-cell {
   display: flex;
   align-items: center;
+  justify-content: center;
   color: #17211d;
+  text-align: center;
+}
+
+:host ::ng-deep .ngx-datatable.material .datatable-body-cell-label {
+  width: 100%;
+  text-align: center;
 }
 
 @media (max-width: 720px) {
-  .add-row {
-    grid-template-columns: 1fr;
-  }
-
-  .add-button {
-    width: 100%;
-  }
-
   .nickname-table {
     min-width: 760px;
   }

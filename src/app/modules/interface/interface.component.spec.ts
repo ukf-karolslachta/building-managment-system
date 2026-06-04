@@ -62,6 +62,7 @@ describe('InterfaceComponent', () => {
       nicknames: [
         {
           id: 'nickname-test',
+          buildingName: '30 St Mary Axe',
           name: 'anchor',
           info: 'Updated from interface save.',
           createdAt: '2026-06-03T08:00:00.000Z',
@@ -76,6 +77,7 @@ describe('InterfaceComponent', () => {
     expect(buildingService.currentNicknames()).toEqual([
       {
         id: 'nickname-test',
+        buildingName: '30 St Mary Axe',
         name: 'anchor',
         info: 'Updated from interface save.',
         createdAt: '2026-06-03T08:00:00.000Z',
@@ -97,6 +99,7 @@ describe('InterfaceComponent', () => {
       nicknames: [
         {
           id: 'nickname-a',
+          buildingName: '30 St Mary Axe',
           name: 'anchor',
           info: 'First row.',
           createdAt: '2026-06-03T08:00:00.000Z',
@@ -105,6 +108,7 @@ describe('InterfaceComponent', () => {
         },
         {
           id: 'nickname-b',
+          buildingName: '30 St Mary Axe',
           name: 'atrium',
           info: 'Second row.',
           createdAt: '2026-06-03T08:00:00.000Z',
@@ -113,6 +117,7 @@ describe('InterfaceComponent', () => {
         },
         {
           id: 'nickname-c',
+          buildingName: '30 St Mary Axe',
           name: 'apex',
           info: 'Third row.',
           createdAt: '2026-06-03T08:00:00.000Z',
@@ -126,6 +131,34 @@ describe('InterfaceComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(buildingService.currentNicknameCount()).toBe(3);
-    expect(compiled.querySelector('.building-meta dd')?.textContent?.trim()).toBe('3');
+    expect(compiled.querySelector('.current-nickname-count')?.textContent?.trim()).toBe('3');
+    expect(compiled.querySelector('.current-building-count')?.textContent?.trim()).toBe('1');
+  });
+
+  it('creates a nickname through the service using building name as key', () => {
+    const fixture = TestBed.createComponent(InterfaceComponent);
+    const buildingService = TestBed.inject(BuildingService);
+    fixture.detectChanges();
+
+    fixture.componentInstance.createNickname({
+      buildingName: 'New Tower',
+      name: 'anchor',
+      info: 'Created from create dialog.',
+    });
+    fixture.detectChanges();
+
+    expect(buildingService.currentNicknames().at(-1)).toEqual(
+      expect.objectContaining({
+        buildingName: 'New Tower',
+        name: 'anchor',
+        info: 'Created from create dialog.',
+      }),
+    );
+    expect(buildingService.currentBuildingCount()).toBe(2);
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.current-building-count')
+        ?.textContent?.trim(),
+    ).toBe('2');
   });
 });

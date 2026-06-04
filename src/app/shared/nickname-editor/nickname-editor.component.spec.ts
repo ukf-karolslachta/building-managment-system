@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { of } from 'rxjs';
+import { NicknameCreateDto } from '../../dto/nickname.dto';
 import { NicknameEditorComponent } from './nickname-editor.component';
 
 class ResizeObserverMock {
@@ -59,28 +62,33 @@ describe('NicknameEditorComponent', () => {
     expect(fixture.componentInstance.canSave).toBe(true);
   });
 
-  it('adds a valid nickname from the input above the table', async () => {
+  it('emits create nickname data from the create dialog', () => {
     const fixture = TestBed.createComponent(NicknameEditorComponent);
-    fixture.componentRef.setInput('values', []);
-    fixture.detectChanges();
+    const dialog = TestBed.inject(MatDialog);
+    const emitted: NicknameCreateDto[] = [];
 
-    fixture.componentInstance.addForm.controls.name.setValue('anchor');
-    fixture.componentInstance.addForm.controls.info.setValue('Created with explicit info.');
-    fixture.detectChanges();
+    vi.spyOn(dialog, 'open').mockReturnValue({
+      afterClosed: () =>
+        of({
+          buildingName: '30 St Mary Axe',
+          name: 'anchor',
+          info: 'Created with explicit info.',
+        }),
+    } as never);
 
-    await waitForAsyncValidation();
-    fixture.detectChanges();
+    fixture.componentInstance.createNickname.subscribe((value) => {
+      emitted.push(value);
+    });
 
-    expect(fixture.componentInstance.canAdd).toBe(true);
+    fixture.componentInstance.openCreateNicknameDialog();
 
-    fixture.componentInstance.addNickname();
-    await waitForAsyncValidation();
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.getNicknames().map((nickname) => nickname.name)).toEqual([
-      'anchor',
+    expect(emitted).toEqual([
+      {
+        buildingName: '30 St Mary Axe',
+        name: 'anchor',
+        info: 'Created with explicit info.',
+      },
     ]);
-    expect(fixture.componentInstance.getNicknames()[0]?.info).toBe('Created with explicit info.');
   });
 
   it('emits reusable editor state after validation changes', async () => {

@@ -1,28 +1,4 @@
 <section class="nickname-editor">
-  <form class="add-row" [formGroup]="addForm" (ngSubmit)="addNickname()">
-    <mat-form-field appearance="outline" class="add-field">
-      <mat-label>Nazov</mat-label>
-      <input matInput formControlName="name" autocomplete="off" />
-
-      @if (addForm.controls.name.pending) {
-        <mat-spinner matSuffix diameter="20"></mat-spinner>
-      }
-
-      @if (addForm.controls.name.hasError('invalidNickname')) {
-        <mat-error>Nazov musi prejst validaciou.</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="info-field">
-      <mat-label>Info</mat-label>
-      <textarea matInput formControlName="info" rows="1"></textarea>
-    </mat-form-field>
-
-    <button mat-flat-button color="primary" type="submit" class="add-button" [disabled]="!canAdd">
-      Pridat
-    </button>
-  </form>
-
   <ngx-datatable
     class="material nickname-table"
     [rows]="rows"
@@ -33,13 +9,23 @@
     [limit]="8"
     [messages]="tableMessages"
   >
-    <ngx-datatable-column name="Nazov" prop="name" [minWidth]="170">
+    <ngx-datatable-column name="Nazov budovy" prop="buildingName" [minWidth]="180">
+      <ng-template ngx-datatable-cell-template let-value="value">
+        <span class="id-cell" [title]="value">{{ value }}</span>
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column name="Nickname" prop="name" [minWidth]="170">
       <ng-template ngx-datatable-cell-template let-row="row" let-value="value">
         <span class="name-cell">{{ value }}</span>
       </ng-template>
     </ngx-datatable-column>
 
-    <ngx-datatable-column name="Info" prop="info" [minWidth]="220"></ngx-datatable-column>
+    <ngx-datatable-column name="Info" prop="info" [minWidth]="220">
+      <ng-template ngx-datatable-cell-template let-value="value">
+        <span class="info-cell" [title]="value">{{ value }}</span>
+      </ng-template>
+    </ngx-datatable-column>
 
     <ngx-datatable-column name="Vytvorena" prop="createdAt" [minWidth]="150">
       <ng-template ngx-datatable-cell-template let-value="value">

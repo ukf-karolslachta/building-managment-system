@@ -1,23 +1,23 @@
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, Input, Output, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AsyncValidatorFn, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ColumnMode, NgxDatatableModule } from '@swimlane/ngx-datatable';
-import { forkJoin, map, merge, of, take, tap } from 'rxjs';
-import { NicknameDto } from '../../dto/nickname.dto';
+import { forkJoin, map, take } from 'rxjs';
+import { NicknameCreateDto, NicknameDto } from '../../dto/nickname.dto';
 import { NicknameValidationService } from '../../services/nickname-validation.service';
+import {
+  NicknameCreateDialogComponent,
+  NicknameCreateDialogResult,
+} from './nickname-create-dialog.component';
+import { NicknameDeleteDialogComponent } from './nickname-delete-dialog.component';
 import {
   NicknameEditDialogComponent,
   NicknameEditDialogResult,
 } from './nickname-edit-dialog.component';
-import { NicknameDeleteDialogComponent } from './nickname-delete-dialog.component';
 
 export interface NicknameEditorState {
   canSave: boolean;
@@ -27,17 +27,7 @@ export interface NicknameEditorState {
 
 @Component({
   selector: 'app-nickname-editor',
-  imports: [
-    DatePipe,
-    ReactiveFormsModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatProgressSpinnerModule,
-    MatTooltipModule,
-    NgxDatatableModule,
-  ],
+  imports: [DatePipe, MatButtonModule, MatIconModule, MatTooltipModule, NgxDatatableModule],
   templateUrl: './nickname-editor.component.html',
   styleUrl: './nickname-editor.component.scss',
 })
@@ -61,23 +51,8 @@ export class NicknameEditorComponent {
   protected rows: NicknameDto[] = [];
   protected rowValidationPending = false;
 
-  readonly addForm = new FormGroup({
-    name: new FormControl('', {
-      nonNullable: true,
-      asyncValidators: [this.nicknameValidator()],
-    }),
-    info: new FormControl('', {
-      nonNullable: true,
-    }),
-  });
-
+  @Output() readonly createNickname = new EventEmitter<NicknameCreateDto>();
   @Output() readonly stateChange = new EventEmitter<NicknameEditorState>();
-
-  constructor() {
-    merge(this.addForm.statusChanges, this.addForm.valueChanges)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.scheduleStateEmit());
-  }
 
   @Input()
   set values(values: readonly NicknameDto[] | readonly string[] | null) {
@@ -86,48 +61,33 @@ export class NicknameEditorComponent {
     this.validateRows();
   }
 
-  get canAdd(): boolean {
-    return (
-      this.addForm.valid &&
-      !this.addForm.pending &&
-      this.addForm.controls.name.value.trim().length > 0 &&
-      this.addForm.controls.info.value.trim().length > 0
-    );
-  }
-
   get canSave(): boolean {
     return (
       this.hasInput &&
       !this.rowValidationPending &&
       this.invalidNicknameIds.size === 0 &&
+      this.rows.every((nickname) => nickname.buildingName.trim().length > 0) &&
       this.rows.every((nickname) => nickname.name.trim().length > 0)
     );
   }
 
-  addNickname(): void {
-    if (!this.canAdd) {
-      this.addForm.markAllAsTouched();
-      return;
-    }
+  openCreateNicknameDialog(): void {
+    this.dialog
+      .open<NicknameCreateDialogComponent, void, NicknameCreateDialogResult>(
+        NicknameCreateDialogComponent,
+        {
+          width: 'min(560px, calc(100vw - 32px))',
+        },
+      )
+      .afterClosed()
+      .pipe(take(1))
+      .subscribe((result) => {
+        if (!result) {
+          return;
+        }
 
-    const now = new Date().toISOString();
-    const name = this.addForm.controls.name.value.trim();
-    const info = this.addForm.controls.info.value.trim();
-
-    this.rows = [
-      ...this.rows,
-      {
-        id: crypto.randomUUID(),
-        name,
-        info,
-        createdAt: now,
-        updatedAt: now,
-        targetType: 'building',
-      },
-    ];
-
-    this.addForm.reset({ name: '', info: '' });
-    this.validateRows();
+        this.createNickname.emit(result);
+      });
   }
 
   editNickname(row: NicknameDto): void {
@@ -191,6 +151,7 @@ export class NicknameEditorComponent {
 
     return {
       id: crypto.randomUUID(),
+      buildingName: '30 St Mary Axe',
       name: nickname,
       info: 'Imported nickname.',
       createdAt: now,
@@ -237,22 +198,6 @@ export class NicknameEditorComponent {
         this.rowValidationPending = false;
         this.scheduleStateEmit();
       });
-  }
-
-  private nicknameValidator(): AsyncValidatorFn {
-    return (control) => {
-      const value = String(control.value ?? '').trim();
-
-      if (!value) {
-        return of({ invalidNickname: true });
-      }
-
-      return this.validationService.isValidNickname(value).pipe(
-        map((isValid) => (isValid ? null : { invalidNickname: true })),
-        tap(() => this.scheduleStateEmit()),
-        take(1),
-      );
-    };
   }
 
   private scheduleStateEmit(): void {

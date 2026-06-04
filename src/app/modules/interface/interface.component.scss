@@ -22,7 +22,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
   gap: clamp(20px, 4vw, 56px);
-  align-items: end;
+  align-items: stretch;
   padding: clamp(24px, 5vw, 56px);
 }
 
@@ -74,13 +74,20 @@ address {
 
 .building-meta {
   display: grid;
+  width: 100%;
   gap: 12px;
+  align-content: center;
   margin: 0;
 }
 
 .building-meta div {
   display: grid;
+  width: 100%;
+  min-height: 120px;
   gap: 4px;
+  place-items: center;
+  align-content: center;
+  text-align: center;
   padding: 16px;
   border: 1px solid #d7e2dc;
   border-radius: 8px;
@@ -110,7 +117,10 @@ address {
 }
 
 .editor-heading {
-  display: grid;
+  display: flex;
+  align-content: space-between;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
 }
 
@@ -124,6 +134,7 @@ address {
   justify-content: flex-end;
 }
 
+.add-button,
 .save-button {
   min-width: 104px;
   min-height: 44px;
@@ -134,8 +145,8 @@ address {
     grid-template-columns: 1fr;
   }
 
-  .building-meta {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .building-meta div {
+    min-height: 140px;
   }
 }
 
@@ -153,6 +164,11 @@ address {
     grid-template-columns: 1fr;
   }
 
+  .editor-heading {
+    display: grid;
+  }
+
+  .add-button,
   .save-button {
     width: 100%;
   }
