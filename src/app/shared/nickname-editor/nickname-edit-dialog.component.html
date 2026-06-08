@@ -3,21 +3,21 @@
 <mat-dialog-content>
   <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()">
     <mat-form-field appearance="outline">
-      <mat-label>Nazov</mat-label>
-      <input matInput formControlName="name" autocomplete="off" />
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" autocomplete="off" data-cy="edit-nickname-name" />
 
       @if (form.controls.name.pending) {
         <mat-spinner matSuffix diameter="20"></mat-spinner>
       }
 
       @if (form.controls.name.hasError('invalidNickname')) {
-        <mat-error>Nazov musi prejst validaciou.</mat-error>
+        <mat-error>Name must pass validation.</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Info</mat-label>
-      <textarea matInput formControlName="info" rows="4"></textarea>
+      <textarea matInput formControlName="info" rows="4" data-cy="edit-nickname-info"></textarea>
     </mat-form-field>
   </form>
 </mat-dialog-content>
@@ -28,6 +28,7 @@
     mat-flat-button
     color="primary"
     type="button"
+    data-cy="dialog-save"
     [disabled]="form.invalid || form.pending"
     (click)="save()"
   >

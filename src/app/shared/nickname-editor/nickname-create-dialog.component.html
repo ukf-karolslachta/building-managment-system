@@ -1,13 +1,14 @@
-<h2 mat-dialog-title>Pridat nickname</h2>
+<h2 mat-dialog-title>Add nickname</h2>
 
 <mat-dialog-content>
   <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()">
     <mat-form-field appearance="outline">
-      <mat-label>Nazov budovy</mat-label>
+      <mat-label>Building name</mat-label>
       <input
         matInput
         formControlName="buildingName"
         autocomplete="off"
+        data-cy="create-building-name"
         [matAutocomplete]="buildingNameAutocomplete"
       />
       <mat-autocomplete #buildingNameAutocomplete="matAutocomplete">
@@ -15,27 +16,31 @@
           <mat-option [value]="buildingName">{{ buildingName }}</mat-option>
         }
       </mat-autocomplete>
-      <mat-error>Nazov budovy je povinny.</mat-error>
+      <mat-error>Building name is required.</mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Nickname</mat-label>
-      <input matInput formControlName="name" autocomplete="off" />
+      <input matInput formControlName="name" autocomplete="off" data-cy="create-nickname-name" />
 
       @if (form.controls.name.pending) {
         <mat-spinner matSuffix diameter="20"></mat-spinner>
       }
 
       @if (form.controls.name.hasError('invalidNickname')) {
-        <mat-error>Nickname musi prejst validaciou.</mat-error>
+        <mat-error>Nickname must pass validation.</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Info</mat-label>
-      <textarea matInput formControlName="info" rows="4"></textarea>
-      <mat-error>Info je povinne.</mat-error>
+      <textarea matInput formControlName="info" rows="4" data-cy="create-nickname-info"></textarea>
+      <mat-error>Info is required.</mat-error>
     </mat-form-field>
+
+    @if (form.hasError('duplicateObject') && (form.dirty || form.touched)) {
+      <p class="dialog-error" role="alert">{{ duplicateObjectErrorMessage }}</p>
+    }
   </form>
 </mat-dialog-content>
 
@@ -45,6 +50,7 @@
     mat-flat-button
     color="primary"
     type="button"
+    data-cy="dialog-save"
     [disabled]="form.invalid || form.pending"
     (click)="save()"
   >

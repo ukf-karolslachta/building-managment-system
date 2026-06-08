@@ -2,6 +2,8 @@ import { computed, Injectable, signal } from '@angular/core';
 import { BuildingDto } from '../dto/building.dto';
 import { NicknameCreateDto, NicknameDto } from '../dto/nickname.dto';
 
+export const DUPLICATE_NICKNAME_ERROR_MESSAGE = 'This object already exists.';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -62,6 +64,10 @@ export class BuildingService {
       return;
     }
 
+    if (this.hasDuplicateNickname({ buildingName, name: nicknameName, info })) {
+      throw new Error(DUPLICATE_NICKNAME_ERROR_MESSAGE);
+    }
+
     const now = new Date().toISOString();
 
     this.buildingsSignal.update((buildings) => {
@@ -111,7 +117,53 @@ export class BuildingService {
     this.updateCurrentNicknameCount(this.currentNicknames().length);
   }
 
+  hasDuplicateNickname(command: NicknameCreateDto): boolean {
+    const buildingName = command.buildingName.trim();
+    const nicknameName = command.name.trim();
+
+    if (!buildingName || !nicknameName) {
+      return false;
+    }
+
+    const duplicateKey = this.nicknameKey({ buildingName, name: nicknameName });
+
+    return this.currentNicknames().some(
+      (nickname) =>
+        this.nicknameKey({
+          buildingName: nickname.buildingName,
+          name: nickname.name,
+        }) === duplicateKey,
+    );
+  }
+
+  hasDuplicateNicknameRows(nicknames: readonly NicknameCreateDto[]): boolean {
+    const nicknameKeys = new Set<string>();
+
+    for (const nickname of nicknames) {
+      const buildingName = nickname.buildingName.trim();
+      const nicknameName = nickname.name.trim();
+
+      if (!buildingName || !nicknameName) {
+        continue;
+      }
+
+      const nicknameKey = this.nicknameKey({ buildingName, name: nicknameName });
+
+      if (nicknameKeys.has(nicknameKey)) {
+        return true;
+      }
+
+      nicknameKeys.add(nicknameKey);
+    }
+
+    return false;
+  }
+
   updateCurrentNicknames(nicknames: readonly NicknameDto[]): void {
+    if (this.hasDuplicateNicknameRows(nicknames)) {
+      throw new Error(DUPLICATE_NICKNAME_ERROR_MESSAGE);
+    }
+
     this.buildingsSignal.set(this.buildBuildingsFromNicknames(nicknames));
     this.updateCurrentNicknameCount(nicknames.length);
   }
@@ -213,6 +265,10 @@ export class BuildingService {
 
   private flattenNicknames(buildings: readonly BuildingDto[]): NicknameDto[] {
     return buildings.flatMap((building) => this.cloneNicknames(building.nicknames, building.name));
+  }
+
+  private nicknameKey(command: Pick<NicknameCreateDto, 'buildingName' | 'name'>): string {
+    return [command.buildingName, command.name].map((value) => this.keyOf(value)).join('|');
   }
 
   private keyOf(value: string): string {

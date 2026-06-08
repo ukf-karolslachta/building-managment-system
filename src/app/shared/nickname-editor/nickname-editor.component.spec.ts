@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { NicknameCreateDto } from '../../dto/nickname.dto';
+import { DUPLICATE_NICKNAME_ERROR_MESSAGE } from '../../services/building.service';
 import { NicknameEditorComponent } from './nickname-editor.component';
 
 class ResizeObserverMock {
@@ -51,6 +52,39 @@ describe('NicknameEditorComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.canSave).toBe(false);
+  });
+
+  it('blocks saving when table rows contain duplicate building nicknames', async () => {
+    const fixture = TestBed.createComponent(NicknameEditorComponent);
+    fixture.componentRef.setInput('values', [
+      {
+        id: 'nickname-a',
+        buildingName: '30 St Mary Axe',
+        name: 'atrium',
+        info: 'Same object.',
+        createdAt: '2026-06-03T08:00:00.000Z',
+        updatedAt: '2026-06-03T08:00:00.000Z',
+        targetType: 'building',
+      },
+      {
+        id: 'nickname-b',
+        buildingName: ' 30 st mary axe ',
+        name: ' ATRIUM ',
+        info: ' Different row info. ',
+        createdAt: '2026-06-03T08:00:00.000Z',
+        updatedAt: '2026-06-03T08:00:00.000Z',
+        targetType: 'building',
+      },
+    ]);
+    fixture.detectChanges();
+
+    await waitForAsyncValidation();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.canSave).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      DUPLICATE_NICKNAME_ERROR_MESSAGE,
+    );
   });
 
   it('supports an empty nickname list', () => {

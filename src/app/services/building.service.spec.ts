@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BuildingService } from './building.service';
+import { BuildingService, DUPLICATE_NICKNAME_ERROR_MESSAGE } from './building.service';
 
 describe('BuildingService', () => {
   let service: BuildingService;
@@ -80,6 +80,58 @@ describe('BuildingService', () => {
         info: 'First nickname for a new building.',
       }),
     );
+  });
+
+  it('throws when the building name and nickname already exist', () => {
+    expect(() =>
+      service.createNickname({
+        buildingName: ' 30 st mary axe ',
+        name: ' ATRIUM ',
+        info: ' Primary building nickname used by facilities teams. ',
+      }),
+    ).toThrow(DUPLICATE_NICKNAME_ERROR_MESSAGE);
+
+    expect(service.currentBuildingCount()).toBe(1);
+    expect(service.currentNicknameCount()).toBe(2);
+  });
+
+  it('throws when the same building nickname has different info', () => {
+    expect(() =>
+      service.createNickname({
+        buildingName: '30 St Mary Axe',
+        name: 'atrium',
+        info: 'Different info does not make the nickname unique.',
+      }),
+    ).toThrow(DUPLICATE_NICKNAME_ERROR_MESSAGE);
+
+    expect(service.currentNicknameCount()).toBe(2);
+  });
+
+  it('throws when saved nickname rows contain duplicate building nicknames', () => {
+    expect(() =>
+      service.updateCurrentNicknames([
+        {
+          id: 'nickname-a',
+          buildingName: '30 St Mary Axe',
+          name: 'atrium',
+          info: 'Same object.',
+          createdAt: '2026-06-03T08:00:00.000Z',
+          updatedAt: '2026-06-03T08:00:00.000Z',
+          targetType: 'building',
+        },
+        {
+          id: 'nickname-b',
+          buildingName: ' 30 st mary axe ',
+          name: ' ATRIUM ',
+          info: ' Different row info. ',
+          createdAt: '2026-06-03T08:00:00.000Z',
+          updatedAt: '2026-06-03T08:00:00.000Z',
+          targetType: 'building',
+        },
+      ]),
+    ).toThrow(DUPLICATE_NICKNAME_ERROR_MESSAGE);
+
+    expect(service.currentNicknameCount()).toBe(2);
   });
 
   it('updates the current nickname counter independently from saved rows', () => {

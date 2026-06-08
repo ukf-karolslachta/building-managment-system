@@ -1,4 +1,8 @@
 <section class="nickname-editor">
+  @if (hasDuplicateObjects) {
+    <p class="table-error" role="alert">{{ duplicateObjectErrorMessage }}</p>
+  }
+
   <ngx-datatable
     class="material nickname-table"
     [rows]="rows"
@@ -9,31 +13,31 @@
     [limit]="8"
     [messages]="tableMessages"
   >
-    <ngx-datatable-column name="Nazov budovy" prop="buildingName" [minWidth]="180">
+    <ngx-datatable-column name="Building name" prop="buildingName" [minWidth]="180">
       <ng-template ngx-datatable-cell-template let-value="value">
-        <span class="id-cell" [title]="value">{{ value }}</span>
+        <span class="id-cell" data-cy="nickname-building-cell" [title]="value">{{ value }}</span>
       </ng-template>
     </ngx-datatable-column>
 
     <ngx-datatable-column name="Nickname" prop="name" [minWidth]="170">
       <ng-template ngx-datatable-cell-template let-row="row" let-value="value">
-        <span class="name-cell">{{ value }}</span>
+        <span class="name-cell" data-cy="nickname-name-cell">{{ value }}</span>
       </ng-template>
     </ngx-datatable-column>
 
     <ngx-datatable-column name="Info" prop="info" [minWidth]="220">
       <ng-template ngx-datatable-cell-template let-value="value">
-        <span class="info-cell" [title]="value">{{ value }}</span>
+        <span class="info-cell" data-cy="nickname-info-cell" [title]="value">{{ value }}</span>
       </ng-template>
     </ngx-datatable-column>
 
-    <ngx-datatable-column name="Vytvorena" prop="createdAt" [minWidth]="150">
+    <ngx-datatable-column name="Created" prop="createdAt" [minWidth]="150">
       <ng-template ngx-datatable-cell-template let-value="value">
         {{ value | date: 'dd.MM.yyyy HH:mm' }}
       </ng-template>
     </ngx-datatable-column>
 
-    <ngx-datatable-column name="Upravena" prop="updatedAt" [minWidth]="150">
+    <ngx-datatable-column name="Updated" prop="updatedAt" [minWidth]="150">
       <ng-template ngx-datatable-cell-template let-value="value">
         {{ value | date: 'dd.MM.yyyy HH:mm' }}
       </ng-template>
@@ -45,6 +49,7 @@
           <button
             mat-icon-button
             type="button"
+            data-cy="edit-nickname"
             matTooltip="Edit"
             [attr.aria-label]="'Edit ' + row.name"
             (click)="editNickname(row)"
@@ -56,6 +61,7 @@
             mat-icon-button
             type="button"
             class="delete-action"
+            data-cy="delete-nickname"
             matTooltip="Delete"
             [attr.aria-label]="'Delete ' + row.name"
             (click)="deleteNickname(row)"

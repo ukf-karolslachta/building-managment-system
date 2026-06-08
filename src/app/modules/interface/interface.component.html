@@ -10,7 +10,9 @@
     <dl class="building-meta">
       <div>
         <dt>Current nicknames</dt>
-        <dd class="current-nickname-count">{{ currentNicknameCount() }}</dd>
+        <dd class="current-nickname-count" data-cy="current-nickname-count">
+          {{ currentNicknameCount() }}
+        </dd>
       </div>
 
       <div>
@@ -32,9 +34,10 @@
         color="primary"
         type="button"
         class="add-button"
+        data-cy="add-nickname"
         (click)="nicknameEditor.openCreateNicknameDialog()"
       >
-        Pridat
+        Add
       </button>
     </div>
 
@@ -53,6 +56,7 @@
         color="primary"
         type="button"
         class="save-button"
+        data-cy="save-nicknames"
         [disabled]="!nicknameEditorState().canSave"
         (click)="saveNicknames()"
       >

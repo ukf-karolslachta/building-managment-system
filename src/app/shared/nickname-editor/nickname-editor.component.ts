@@ -8,6 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ColumnMode, NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { forkJoin, map, take } from 'rxjs';
 import { NicknameCreateDto, NicknameDto } from '../../dto/nickname.dto';
+import { DUPLICATE_NICKNAME_ERROR_MESSAGE } from '../../services/building.service';
 import { NicknameValidationService } from '../../services/nickname-validation.service';
 import {
   NicknameCreateDialogComponent,
@@ -47,6 +48,7 @@ export class NicknameEditorComponent {
     totalMessage: 'total',
     selectedMessage: 'selected',
   };
+  protected readonly duplicateObjectErrorMessage = DUPLICATE_NICKNAME_ERROR_MESSAGE;
 
   protected rows: NicknameDto[] = [];
   protected rowValidationPending = false;
@@ -66,9 +68,14 @@ export class NicknameEditorComponent {
       this.hasInput &&
       !this.rowValidationPending &&
       this.invalidNicknameIds.size === 0 &&
+      !this.hasDuplicateObjects &&
       this.rows.every((nickname) => nickname.buildingName.trim().length > 0) &&
       this.rows.every((nickname) => nickname.name.trim().length > 0)
     );
+  }
+
+  protected get hasDuplicateObjects(): boolean {
+    return this.hasDuplicateRows();
   }
 
   openCreateNicknameDialog(): void {
@@ -200,6 +207,29 @@ export class NicknameEditorComponent {
       });
   }
 
+  private hasDuplicateRows(): boolean {
+    const nicknameKeys = new Set<string>();
+
+    for (const nickname of this.rows) {
+      const buildingName = nickname.buildingName.trim();
+      const name = nickname.name.trim();
+
+      if (!buildingName || !name) {
+        continue;
+      }
+
+      const nicknameKey = [buildingName, name].map((value) => this.keyOf(value)).join('|');
+
+      if (nicknameKeys.has(nicknameKey)) {
+        return true;
+      }
+
+      nicknameKeys.add(nicknameKey);
+    }
+
+    return false;
+  }
+
   private scheduleStateEmit(): void {
     if (this.stateEmitScheduled) {
       return;
@@ -215,5 +245,9 @@ export class NicknameEditorComponent {
         pending: this.rowValidationPending,
       });
     });
+  }
+
+  private keyOf(value: string): string {
+    return value.trim().toLowerCase();
   }
 }

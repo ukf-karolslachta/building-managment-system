@@ -1,13 +1,21 @@
-<h2 mat-dialog-title>Zmazat nickname?</h2>
+<h2 mat-dialog-title>Delete nickname?</h2>
 
 <mat-dialog-content>
   <p>
-    Naozaj chces zmazat nickname <strong>{{ data.name }}</strong
+    Are you sure you want to delete nickname <strong>{{ data.name }}</strong
     >?
   </p>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button type="button" [mat-dialog-close]="false">Nie</button>
-  <button mat-flat-button color="warn" type="button" [mat-dialog-close]="true">Ano</button>
+  <button mat-button type="button" data-cy="cancel-delete" [mat-dialog-close]="false">Nie</button>
+  <button
+    mat-flat-button
+    color="warn"
+    type="button"
+    data-cy="confirm-delete"
+    [mat-dialog-close]="true"
+  >
+    Ano
+  </button>
 </mat-dialog-actions>
